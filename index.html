@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1f2b">
+<title>อัศวินสู้กับข้อสอบ</title>
+<meta name="claude:search" content="เกมตอบคำถามวิทยาศาสตร์เรื่องพืช 15 ข้อ แบบพิกเซลอาร์ต อัศวินเดินผ่านสวนเจอศัตรูพืชทีละตัว ตอบถูกแล้วฟันศัตรูและปลูกดอกไม้ เล่นได้ทั้งคอมและมือถือ มีปุ่มอ่านโจทย์ออกเสียงและเฉลยพร้อมคำอธิบาย คล้ายเกมผจญภัยเรโทร 8 บิตแบบควิซ จัดทำโดยมิสแหม่ม นิภาวัน">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: an 8-bit quiz adventure for primary pupils revising plants
+   IDEA a retro handheld cabinet: the knight walks a garden path, each pest is one exam question
+   PICTURE a 192x108 pixel garden drawn on canvas, scaled crisp; flowers bloom behind every right answer
+   COLOUR fixed arcade night frame #1b1f2b around a daylight garden; cream panels, gold accents, ก/ข/ค buttons in three colours
+   TYPE Mali for Thai and numbers, chunky pixel panels carry the retro feel
+   LAYOUT laptop: garden left, question panel right; phone: garden on top, question and three big buttons under it; maker credit under every screen */
+:root{color-scheme:dark;--k:#1b1f2b;--panel:#262b3d;--edge:#454d6b;--cream:#fff6dc;--ink:#1b1f2b;--gold:#ffc83d;--mist:#b9bfd6;--ok:#4fc75a;--bad:#ef5a4f;--p:4px}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{margin:0;min-height:100%;background:var(--k) repeating-conic-gradient(#20253a 0 25%,transparent 0 50%) 0 0/16px 16px;color:var(--cream);font:600 17px/1.55 Mali,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;border:0}
+button:focus-visible{outline:4px dashed var(--gold);outline-offset:4px}
+.px{box-shadow:0 calc(-1*var(--p)) 0 0 var(--k),0 var(--p) 0 0 var(--k),calc(-1*var(--p)) 0 0 0 var(--k),var(--p) 0 0 0 var(--k),var(--p) calc(2*var(--p)) 0 0 #0007}
+.wrap{max-width:1120px;margin:auto;padding:12px max(14px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;flex:1;font:700 clamp(22px,4vw,34px)/1.1 Mali,sans-serif;color:var(--gold);text-shadow:3px 3px 0 #000}
+.stats{display:flex;gap:12px}
+.stat{background:var(--panel);padding:2px 12px;display:flex;gap:8px;align-items:baseline;white-space:nowrap;margin:4px}
+.stat span{font-size:13px;color:var(--mist)}
+.stat b{font:700 20px Mali,sans-serif;color:var(--gold)}
+.icon{background:var(--panel);width:44px;height:40px;display:grid;place-items:center;margin:4px}
+.icon svg{width:22px;height:22px}
+.game{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.stage{position:relative;background:#000;aspect-ratio:16/9;margin:4px}
+#cv{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.panel{background:var(--cream);color:var(--ink);padding:16px;margin:4px;display:flex;flex-direction:column;gap:12px;min-height:100%}
+.qhead{display:flex;gap:10px;align-items:flex-start}
+.qno{font:700 15px Mali,sans-serif;background:var(--k);color:var(--gold);padding:2px 8px;white-space:nowrap}
+.qtext{margin:0;flex:1;font:700 clamp(19px,2.4vw,23px)/1.4 Mali,sans-serif}
+.say{flex:none;width:46px;height:46px;background:var(--gold);display:grid;place-items:center;--k:#1b1f2b;margin:4px}
+.say svg{width:24px;height:24px}
+.opts{display:grid;gap:14px;padding:4px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;color:var(--ink);padding:10px 12px;min-height:54px;font:700 clamp(17px,2vw,20px)/1.3 Mali,sans-serif}
+.opt i{font-style:normal;flex:none;width:36px;height:36px;display:grid;place-items:center;color:#fff;font-size:19px;text-shadow:2px 2px 0 #0005}
+.opt:nth-child(1) i{background:#e8578f}.opt:nth-child(2) i{background:#f08a24}.opt:nth-child(3) i{background:#3f8fd9}
+.opt:active{transform:translateY(3px)}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.right{background:#c9f5c2;opacity:1}.opt.right i{background:var(--ok)}
+.opt.wrong{background:#ffd0cb;opacity:1}.opt.wrong i{background:var(--bad)}
+.note{background:#fff0bf;padding:8px 12px;font:600 15.5px/1.5 Mali,sans-serif;margin:4px}
+.note b{color:#b35a00}
+.note.good b{color:#2c8a35}
+.next{align-self:flex-end;background:var(--ok);color:#fff;padding:10px 22px;font:700 19px Mali,sans-serif;text-shadow:2px 2px 0 #0005;min-height:48px;margin:4px}
+.next.gold{background:#e08a00}
+.wait{color:#6b6250;font:600 16px Mali,sans-serif;text-align:center;padding:16px 0}
+.cover h2,.end h2{margin:0;font:700 clamp(24px,3.4vw,32px)/1.15 Mali,sans-serif}
+.cover ol{margin:0;padding-left:1.3em;font:600 16px/1.6 Mali,sans-serif}
+.big{align-self:stretch;font-size:22px;padding:14px}
+.starsrow{display:flex;gap:10px;justify-content:center}
+.starsrow svg{width:46px;height:40px;shape-rendering:crispEdges}
+.review{display:grid;gap:8px;max-height:260px;overflow:auto;padding:4px}
+.review div{background:#fff;padding:6px 10px;font:600 14.5px/1.45 Mali,sans-serif;border-left:6px solid var(--bad)}
+.review div b{color:#2c8a35}
+.maker{display:flex;align-items:center;gap:16px;width:fit-content;max-width:100%;margin:8px auto 0;background:var(--panel);padding:8px 22px 8px 8px}
+.maker img{width:clamp(64px,13vw,96px);height:auto;display:block;box-shadow:0 0 0 4px var(--gold)}
+.maker .who{display:flex;flex-direction:column;line-height:1.25}
+.maker .who span{font-size:15px;color:var(--mist)}
+.maker .who b{font:700 clamp(20px,3vw,26px) Mali,sans-serif;color:var(--gold);text-shadow:2px 2px 0 #000}
+.shake{animation:shake .3s steps(4)}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.panel{min-height:0}}
+@media(max-width:520px){h1{flex:1 1 100%;font-size:26px}.hud{gap:4px}:root{--p:3px}body{font-size:16px}.wrap{gap:14px;padding-top:8px}.stat{padding:1px 8px}.stat b{font-size:16px}.icon{width:38px;height:36px}.panel{padding:12px}.opt{min-height:52px;padding:8px 10px}.opts{gap:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <h1>อัศวินสู้กับข้อสอบ</h1>
+    <div class="stats">
+      <div class="stat px"><span>ข้อ</span><b id="hq">0/15</b></div>
+      <div class="stat px"><span>คะแนน</span><b id="hs">0</b></div>
+      <button class="icon px" id="mute" aria-label="ปิดเสียง"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ffc83d"/><path id="wave" d="M16 8c1.5 1.2 1.5 6.8 0 8M18.5 5.5c3 2.6 3 10.4 0 13" stroke="#ffc83d" stroke-width="2" fill="none"/></svg></button>
+    </div>
+  </div>
+  <div class="game">
+    <div class="stage px"><canvas id="cv" width="160" height="90" aria-label="อัศวินเดินผ่านสวน"></canvas></div>
+    <section class="panel px" id="panel" aria-live="polite"></section>
+  </div>
+  <footer class="maker px"><img src="maker.jpg" alt="มิสแหม่ม นิภาวัน" width="311" height="320"><div class="who"><span>จัดทำโดย</span><b>มิสแหม่ม นิภาวัน</b></div></footer>
+</div>
+<script>
+{
+/* ---------- questions (from the class worksheet) ---------- */
+const Q=[
+ ['พืชสร้างอาหารที่ส่วนใด',['ราก','ใบ','ดอก'],1,'ใบมีสีเขียว (คลอโรฟิลล์) ใช้แสงแดดสร้างอาหาร'],
+ ['สิ่งแรกที่งอกออกจากเมล็ดคือ',['ราก','ลำต้น','ใบ'],0,'รากงอกออกมาก่อน เพื่อยึดดินและดูดน้ำ'],
+ ['การเกิดวัฏจักรชีวิตของพืชส่งผลดีอย่างไร',['พืชไม่สูญพันธุ์','พืชไม่กลายพันธุ์','พืชไม่เจริญเติบโต'],0,'พืชสร้างเมล็ดแล้วงอกเป็นต้นใหม่ได้เรื่อย ๆ จึงไม่สูญพันธุ์'],
+ ['ถ้าพืชไม่ได้รับแสงเป็นเวลานาน ผลจะเป็นอย่างไร',['ลำต้นขนาดใหญ่ ใบมีสีเขียว','ลำต้นขนาดเล็ก ใบสีเขียว','ลำต้นผอมซีด ใบสีเหลือง'],2,'ขาดแสง พืชสร้างอาหารไม่ได้ ลำต้นจะผอมซีดและใบเหลือง'],
+ ['พืชต้องการก๊าซชนิดใดในการสร้างอาหาร',['ก๊าซไนโตรเจน','ก๊าซออกซิเจน','ก๊าซคาร์บอนไดออกไซด์'],2,'พืชใช้ก๊าซคาร์บอนไดออกไซด์ น้ำ และแสงแดด สร้างอาหาร'],
+ ['ในเวลาที่ไม่มีแสง (เวลากลางคืน) พืชจะคายก๊าซชนิดใด',['ก๊าซไนโตรเจน','ก๊าซออกซิเจน','ก๊าซคาร์บอนไดออกไซด์'],2,'กลางคืนพืชไม่สร้างอาหาร มีแต่การหายใจ จึงคายก๊าซคาร์บอนไดออกไซด์'],
+ ['ข้อใดเป็นธาตุอาหารหลักของพืช',['ธาตุเหล็ก','ธาตุโพแทสเซียม','ธาตุแมกนีเซียม'],1,'ธาตุอาหารหลักของพืชคือ ไนโตรเจน ฟอสฟอรัส และโพแทสเซียม'],
+ ['ข้อใดเป็นอาหารของพืชเมื่อเกิดกระบวนการสังเคราะห์แสงของพืช',['แป้ง','น้ำตาลกลูโคส','ก๊าซออกซิเจน'],1,'การสังเคราะห์แสงได้น้ำตาลกลูโคส แล้วพืชจึงเปลี่ยนเป็นแป้งเก็บไว้'],
+ ['ปุ๋ยชนิดใดที่ได้จากมูลสัตว์',['ปุ๋ยเคมี','ปุ๋ยคอก','ปุ๋ยหมัก'],1,'ปุ๋ยคอกทำจากมูลสัตว์ เช่น มูลวัว มูลไก่'],
+ ['ดินที่ปลูกพืชมีธาตุอาหารไม่เพียงพอ นักเรียนควรปฏิบัติอย่างไร',['รดน้ำ','พรวนดิน','ใส่ปุ๋ย'],2,'ใส่ปุ๋ยเพื่อเพิ่มธาตุอาหารให้ดิน'],
+ ['เมล็ดเจริญมาจากส่วนใดของดอก',['กลีบดอก','รังไข่','ออวุล'],2,'ออวุลที่อยู่ในรังไข่จะเจริญเป็นเมล็ด ส่วนรังไข่เจริญเป็นผล'],
+ ['ข้อใดไม่ใช่เซลล์สืบพันธุ์เพศเมีย',['เซลล์ไข่','รังไข่','ละอองเรณู'],2,'ละอองเรณูเป็นของเพศผู้ ส่วนเซลล์ไข่อยู่ในรังไข่ของเพศเมีย'],
+ ['ข้อใดไม่ใช่เซลล์สืบพันธุ์เพศผู้',['ละอองเรณู','อับเรณู','เซลล์ไข่'],2,'เซลล์ไข่เป็นของเพศเมีย ส่วนละอองเรณูอยู่ในอับเรณูของเพศผู้'],
+ ['พืชดอกมีส่วนประกอบอะไรบ้างที่สำคัญ 4 ส่วน',['กลีบดอก กลีบเลี้ยง เกสรตัวเมีย แมลง','กลีบดอก กลีบเลี้ยง เกสรตัวผู้ แมลง','กลีบดอก กลีบเลี้ยง เกสรตัวเมีย เกสรตัวผู้'],2,'ดอกไม้มี 4 ส่วน: กลีบเลี้ยง กลีบดอก เกสรตัวผู้ และเกสรตัวเมีย แมลงไม่ใช่ส่วนของดอก'],
+ ['กลางวันพืชสร้างอาหารและปล่อยก๊าซชนิดใดให้มนุษย์',['ก๊าซไนโตรเจน','ก๊าซออกซิเจน','ก๊าซคาร์บอนไดออกไซด์'],1,'กลางวันพืชสร้างอาหารแล้วปล่อยก๊าซออกซิเจนให้เราหายใจ']
+];
+const N=Q.length,L=['ก','ข','ค'];
+
+/* ---------- sprites ---------- */
+const PAL={o:'#1a1423',s:'#c7cfdd',S:'#8792a8',k:'#f2c48d',e:'#0d0b12',w:'#f4f1e8',r:'#e0504a',R:'#9b2c35',b:'#4f8de0',B:'#2f5aa8',n:'#8a5a35',N:'#5c3a22',g:'#ffcc4d',G:'#c98a1b',v:'#6cc957',V:'#3e8a3a',p:'#9a6ad8',P:'#5f3f9a',y:'#fff27a',f:'#ff8a2b',m:'#ff77a8',c:'#8b5a2b'};
+function sprite(rows){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d');rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));return c}
+const KH=["....rrr.....","...rr.......","..oooooo....",".owsssssSo..",".ossskkkko..",".osskkkeko..",".ossskkkko..","..oSSSSSo...",".obbwwbbbo..","obbbwwbbbbo.","okbbbbbbbko.",".obbbbbbbo..",".oSSSoSSSo.."];
+const KA=sprite([...KH,".oss.o.oss..",".onno..onno.",".oooo..oooo."]);
+const KB=sprite([...KH,"..oss.oss...","..onnoonn...","..oooooooo.."]);
+const SWORD=sprite(["..o..",".oso.",".oso.",".oso.",".oso.",".oso.",".oso.","oGgGo",".ono.","..o.."]);
+const BUG=[sprite(["....oo..oo....","...o.o..o.o...","....oooooo....","...ovvvvvvo...","..ovvwevvvvo..",".ovvvvvvvvvvo.",".ovVvVvVvVvVvo","ovVvVvVvVvVvvo","ovvvvvvvvvvvvo",".oVVVVVVVVVVo.","..o.o.o.o.o...."]),
+ sprite(["....o....o....",".....o..o.....","....oooooo....","...oppppppo...","..oppwepppppo.",".oppppppppppo.",".opPpPpPpPpPpo","opPpPpPpPpPppo","oppppppppppppo",".oPPPPPPPPPPo.","...o.o.o.o.o.."]),
+ sprite(["......oo......",".....ovvo.....","..oo.ovvo.oo..",".ovvoovvoovvo.",".ovVvvvvvvVvo.","..ovvwvvewvo..","..ovvvvvvvvo..","...ovvVVvvo...","..ovvvvvvvvo..",".ovVvvvvvvVvo.",".oooooooooooo."])];
+const FL=[sprite(["..m.m..",".mmymm.","..mmm..","...v...",".v.v...","..vv.v.","...vv..","...v..."]),sprite(["..g.g..",".ggfgg.","..ggg..","...v...","...v.v.",".v.vv..","..vv...","...v..."]),sprite(["..w.w..",".wwyww.","..www..","...v...",".v.v...","..vv.v.","...vv..","...v..."])];
+const STAR=sprite(["....o....","...oyo...","oooyyyooo","oyyyyyyyo",".oyyyyyo.","..oyoyo..",".oyo.oyo.",".oo...oo."]);
+
+/* ---------- canvas world ---------- */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=160,H=90,GY=74;
+const st={cam:0,phase:'idle',t:0,ex:0,etype:0,eHit:0,kx:34,flowers:[],parts:[],hurt:0,slash:0,step:0,win:0};
+let last=performance.now();
+function hill(x,amp,per,base){return base-Math.round(amp*(Math.sin(x/per)+.5*Math.sin(x/per*2.3+1)))}
+function drawBG(){
+  const bands=['#4aa8ff','#5fb6ff','#76c4ff','#8fd2ff','#a8deff'];bands.forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(0,i*10,W,10)});ctx.fillStyle='#bfe8ff';ctx.fillRect(0,50,W,40);
+  ctx.fillStyle='#fff27a';ctx.fillRect(134,6,10,10);ctx.fillStyle='#ffd84a';ctx.fillRect(136,8,6,6);
+  ctx.fillStyle='#fff';for(let i=0;i<4;i++){const x=((i*70-st.cam*.15)%280+280)%280-40,y=8+(i*13)%18;ctx.fillRect(x,y,22,4);ctx.fillRect(x+4,y-3,12,3);ctx.fillRect(x+2,y+4,18,2)}
+  for(let x=0;x<W;x++){const h=hill(x+st.cam*.3,5,22,54);ctx.fillStyle='#8fcf7a';ctx.fillRect(x,h,1,GY-h)}
+  for(let x=0;x<W;x++){const h=hill(x+st.cam*.6,3,9,65);ctx.fillStyle='#4f9e45';ctx.fillRect(x,h,1,GY-h);if(((x+Math.floor(st.cam*.6))%13)===0){ctx.fillStyle='#3a7f35';ctx.fillRect(x,h+2,2,2)}}
+  ctx.fillStyle='#4caf3f';ctx.fillRect(0,GY,W,3);ctx.fillStyle='#2e7a2e';ctx.fillRect(0,GY+3,W,1);ctx.fillStyle='#8b5a2b';ctx.fillRect(0,GY+4,W,H-GY-4);
+  const off=Math.floor(st.cam);for(let x=-(off%8);x<W;x+=8){ctx.fillStyle='#7bd65c';ctx.fillRect(x,GY-1,2,2);ctx.fillStyle='#5e3a1a';ctx.fillRect(x+3,GY+8,2,1);ctx.fillRect(x+6,GY+13,1,1)}
+}
+function draw(dt){
+  st.t+=dt;drawBG();
+  for(const f of st.flowers){const x=Math.round(f.x-st.cam);if(x>-10&&x<W+4)ctx.drawImage(FL[f.k],x,GY-8)}
+  if(st.phase!=='idle'&&st.phase!=='end'&&st.eHit<1){const x=Math.round(st.ex-st.cam),bob=Math.round(Math.sin(st.t*8))*(st.phase==='walk'?0:1);
+    ctx.save();ctx.globalAlpha=1-st.eHit;if(st.phase==='bite'){const j=Math.round(Math.sin(st.t*40)*2);ctx.translate(j,0)}ctx.drawImage(BUG[st.etype],x,GY-11+bob);ctx.restore()}
+  const walking=st.phase==='walk'||st.phase==='end';st.step=walking?(Math.floor(st.t*8)%2):0;
+  let kx=st.kx;if(st.phase==='attack'){const a=Math.min(1,st.slash*3);kx+=Math.round(Math.sin(a*Math.PI)*10)}
+  const ky=GY-16+(st.step?-1:0);
+  if(st.hurt>0&&Math.floor(st.hurt*20)%2){}else{ctx.drawImage(st.step?KB:KA,kx,ky);
+    ctx.save();ctx.translate(kx+10,ky+9);const ang=st.phase==='attack'?(-1.2+Math.min(1,st.slash*3)*2.2):.35;ctx.rotate(ang);ctx.drawImage(SWORD,-2,-9);ctx.restore()}
+  if(st.phase==='attack'&&st.slash<.45){ctx.fillStyle='#fff';const cx=kx+18,cy=GY-10;for(let i=0;i<8;i++){const a=-1+i*.28;ctx.fillRect(Math.round(cx+Math.cos(a)*9),Math.round(cy+Math.sin(a)*9),2,2)}}
+  for(const p of st.parts){ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x-st.cam),Math.round(p.y),p.s,p.s)}
+  if(st.phase==='end')for(let i=0;i<3;i++)ctx.drawImage(STAR,54+i*18,14+Math.round(Math.sin(st.t*4+i)*2));
+  if(st.hurt>0){ctx.fillStyle='rgba(239,90,79,'+(st.hurt*.5)+')';ctx.fillRect(0,0,W,H)}
+}
+function burst(x,y,cols,n=16){for(let i=0;i<n;i++)st.parts.push({x,y,vx:(Math.random()-.5)*70,vy:-Math.random()*70-10,c:cols[i%cols.length],s:Math.random()<.4?2:1,life:.9})}
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(st.phase==='walk'||st.phase==='end'){st.cam+=dt*55;if(st.phase==='walk'&&st.ex-st.cam<=st.kx+40){st.phase='face';onArrive()}}
+  if(st.phase==='attack'){st.slash+=dt;if(st.slash>.3&&st.eHit===0){st.eHit=.01;burst(st.ex+7,GY-6,['#6cc957','#fff27a','#ffffff','#3e8a3a'],22);st.flowers.push({x:st.ex+3,k:st.flowers.length%3})}if(st.eHit>0)st.eHit=Math.min(1,st.eHit+dt*4)}
+  if(st.hurt>0)st.hurt=Math.max(0,st.hurt-dt*1.6);
+  for(const p of st.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt;p.life-=dt}st.parts=st.parts.filter(p=>p.life>0&&p.y<GY+2);
+  draw(dt);requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+/* ---------- sound + speech ---------- */
+let ac,muted=false;
+function tone(notes,type='square',vol=.12){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;for(const [f,d] of notes){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);t+=d*.85}}catch(e){}}
+const sfx={ok:()=>tone([[523,.08],[659,.08],[988,.18]]),slash:()=>tone([[1200,.05],[600,.08]],'sawtooth',.06),no:()=>tone([[196,.16],[147,.28]]),win:()=>tone([[523,.12],[659,.12],[784,.12],[1047,.12],[784,.1],[1047,.4]]),go:()=>tone([[392,.06],[523,.1]],'triangle',.1)};
+function say(t){if(muted)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+const muteBtn=document.getElementById('mute');
+muteBtn.onclick=()=>{muted=!muted;document.getElementById('wave').style.display=muted?'none':'';muteBtn.setAttribute('aria-label',muted?'เปิดเสียง':'ปิดเสียง');if(muted)try{speechSynthesis.cancel()}catch(e){}};
+
+/* ---------- game flow ---------- */
+const panel=document.getElementById('panel'),hq=document.getElementById('hq'),hs=document.getElementById('hs');
+const S={i:0,score:0,wrong:[],started:false};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const spk='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1b1f2b"/><path d="M16 8c1.5 1.2 1.5 6.8 0 8M18.5 5.5c3 2.6 3 10.4 0 13" stroke="#1b1f2b" stroke-width="2" fill="none"/></svg>';
+function hud(){hq.textContent=Math.min(S.i+(S.started?1:0),N)+'/'+N;hs.textContent=S.score}
+function cover(){S.started=false;st.phase='idle';hud();
+  panel.innerHTML=`<div class="cover"><h2>ช่วยอัศวินปกป้องสวน!</h2></div>
+  <ol class="cover"><li>อัศวินจะเดินไปเจอศัตรูพืชทีละตัว</li><li>อ่านคำถาม แล้วเลือกคำตอบ ก ข หรือ ค</li><li>ตอบถูก อัศวินฟันศัตรูพืช แล้วดอกไม้จะขึ้นในสวน</li><li>ตอบผิด ศัตรูพืชจะกัด แล้วจะมีเฉลยให้อ่าน</li></ol>
+  <p class="note">มีทั้งหมด ${N} ข้อ กดปุ่มลำโพงสีเหลืองเพื่อฟังคำถามได้</p>
+  <button class="next big px" id="go">เริ่มผจญภัย</button>`;
+  document.getElementById('go').onclick=()=>{S.i=0;S.score=0;S.wrong=[];st.flowers=[];start()}}
+function start(){S.started=true;sfx.go();nextEnemy()}
+function nextEnemy(){hud();st.phase='walk';st.ex=st.cam+W+10;st.etype=S.i%3;st.eHit=0;st.slash=0;
+  panel.innerHTML=`<div class="qhead"><span class="qno">${S.i+1}/${N}</span><p class="qtext">อัศวินกำลังเดินไปข้างหน้า...</p></div><p class="wait">ศัตรูพืชตัวต่อไปกำลังมา</p>`}
+function onArrive(){const [q,opts]=Q[S.i];
+  panel.innerHTML=`<div class="qhead"><span class="qno">${S.i+1}/${N}</span><p class="qtext">${esc(q)}</p><button class="say px" id="say" aria-label="ฟังคำถาม">${spk}</button></div>
+  <div class="opts">${opts.map((o,j)=>`<button class="opt px" data-j="${j}"><i>${L[j]}</i><span>${esc(o)}</span></button>`).join('')}</div><div id="fb"></div>`;
+  document.getElementById('say').onclick=()=>say(q+' '+opts.map((o,j)=>L[j]+' '+o).join(' '));
+  panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j))}
+function answer(j){const [q,opts,a,why]=Q[S.i];const bs=panel.querySelectorAll('.opt');bs.forEach(b=>b.disabled=true);bs[a].classList.add('right');
+  const ok=j===a;const fb=document.getElementById('fb');
+  if(ok){S.score++;st.phase='attack';st.slash=0;sfx.slash();setTimeout(sfx.ok,180);say('ถูกต้อง')}
+  else{bs[j].classList.add('wrong');bs[j].classList.add('shake');st.phase='bite';st.hurt=1;sfx.no();S.wrong.push(S.i);say('ยังไม่ถูก คำตอบคือ '+opts[a])}
+  hud();const last=S.i===N-1;
+  fb.innerHTML=`<p class="note ${ok?'good':''}"><b>${ok?'ถูกต้อง!':'ยังไม่ถูกนะ คำตอบคือ '+L[a]+'. '+esc(opts[a])}</b><br>${esc(why)}</p><button class="next ${ok?'':'gold'} px" id="nx">${last?'ดูผลคะแนน':'ไปข้อต่อไป'}</button>`;
+  const nx=document.getElementById('nx');nx.focus({preventScroll:true});try{nx.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+  nx.onclick=()=>{if(!ok){st.eHit=.01;burst(st.ex+7,GY-6,['#c7cfdd','#ffffff'],10)}S.i++;if(S.i<N)nextEnemy();else end()}}
+function starsFor(s){return s>=13?3:s>=9?2:1}
+function end(){st.phase='end';sfx.win();const n=starsFor(S.score);hq.textContent=N+'/'+N;
+  const star=on=>`<svg viewBox="0 0 9 8" fill="${on?'#ffc83d':'#4b5270'}"><path d="M4 0h1v1h1v2h3v1H8v1H7v1h1v2H6V7H3v1H1V6h1V5H1V4H0V3h3V1h1z"/></svg>`;
+  panel.innerHTML=`<div class="end"><h2>ผ่านสวนครบแล้ว!</h2></div><p class="qtext">ได้ ${S.score} จาก ${N} คะแนน</p><div class="starsrow">${[0,1,2].map(i=>star(i<n)).join('')}</div>
+  ${S.wrong.length?`<p class="note"><b>ทบทวนข้อที่ตอบผิด</b></p><div class="review">${S.wrong.map(i=>`<div>ข้อ ${i+1}. ${esc(Q[i][0])}<br>คำตอบ: <b>${L[Q[i][2]]}. ${esc(Q[i][1][Q[i][2]])}</b></div>`).join('')}</div>`:'<p class="note good"><b>เก่งมาก! ตอบถูกทุกข้อเลย</b></p>'}
+  <button class="next big px" id="again">เล่นอีกครั้ง</button>`;
+  say('ผ่านสวนครบแล้ว ได้ '+S.score+' คะแนน');
+  document.getElementById('again').onclick=()=>{S.i=0;S.score=0;S.wrong=[];st.flowers=[];start()}}
+cover();
+}
+</script>
+</body>
+</html>

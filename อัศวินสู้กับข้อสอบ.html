@@ -94,7 +94,7 @@ h1{margin:0;flex:1;font:700 clamp(22px,4vw,34px)/1.1 Mali,sans-serif;color:var(-
 <script>
 {
 /* ---------- questions (from the class worksheet) ---------- */
-const Q=[
+const BANK=[
  ['พืชสร้างอาหารที่ส่วนใด',['ราก','ใบ','ดอก'],1,'ใบมีสีเขียว (คลอโรฟิลล์) ใช้แสงแดดสร้างอาหาร'],
  ['สิ่งแรกที่งอกออกจากเมล็ดคือ',['ราก','ลำต้น','ใบ'],0,'รากงอกออกมาก่อน เพื่อยึดดินและดูดน้ำ'],
  ['การเกิดวัฏจักรชีวิตของพืชส่งผลดีอย่างไร',['พืชไม่สูญพันธุ์','พืชไม่กลายพันธุ์','พืชไม่เจริญเติบโต'],0,'พืชสร้างเมล็ดแล้วงอกเป็นต้นใหม่ได้เรื่อย ๆ จึงไม่สูญพันธุ์'],
@@ -111,7 +111,12 @@ const Q=[
  ['พืชดอกมีส่วนประกอบอะไรบ้างที่สำคัญ 4 ส่วน',['กลีบดอก กลีบเลี้ยง เกสรตัวเมีย แมลง','กลีบดอก กลีบเลี้ยง เกสรตัวผู้ แมลง','กลีบดอก กลีบเลี้ยง เกสรตัวเมีย เกสรตัวผู้'],2,'ดอกไม้มี 4 ส่วน: กลีบเลี้ยง กลีบดอก เกสรตัวผู้ และเกสรตัวเมีย แมลงไม่ใช่ส่วนของดอก'],
  ['กลางวันพืชสร้างอาหารและปล่อยก๊าซชนิดใดให้มนุษย์',['ก๊าซไนโตรเจน','ก๊าซออกซิเจน','ก๊าซคาร์บอนไดออกไซด์'],1,'กลางวันพืชสร้างอาหารแล้วปล่อยก๊าซออกซิเจนให้เราหายใจ']
 ];
-const N=Q.length,L=['ก','ข','ค'];
+const L=['ก','ข','ค'];
+/* deal(): every play shuffles the choices; the right answer lands on ก/ข/ค equally (5 each), never 3 in a row */
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function deal(){let pos;do{pos=shuf(BANK.map((_,i)=>i%3))}while(pos.some((p,i)=>i>1&&p===pos[i-1]&&p===pos[i-2]));
+  return BANK.map(([q,o,a,why],i)=>{const rest=shuf(o.filter((_,j)=>j!==a));rest.splice(pos[i],0,o[a]);return [q,rest,pos[i],why]})}
+let Q=deal();const N=Q.length;
 
 /* ---------- sprites ---------- */
 const PAL={o:'#1a1423',s:'#c7cfdd',S:'#8792a8',k:'#f2c48d',e:'#0d0b12',w:'#f4f1e8',r:'#e0504a',R:'#9b2c35',b:'#4f8de0',B:'#2f5aa8',n:'#8a5a35',N:'#5c3a22',g:'#ffcc4d',G:'#c98a1b',v:'#6cc957',V:'#3e8a3a',p:'#9a6ad8',P:'#5f3f9a',y:'#fff27a',f:'#ff8a2b',m:'#ff77a8',c:'#8b5a2b'};
@@ -183,7 +188,7 @@ function cover(){S.started=false;st.phase='idle';hud();
   <ol class="cover"><li>อัศวินจะเดินไปเจอศัตรูพืชทีละตัว</li><li>อ่านคำถาม แล้วเลือกคำตอบ ก ข หรือ ค</li><li>ตอบถูก อัศวินฟันศัตรูพืช แล้วดอกไม้จะขึ้นในสวน</li><li>ตอบผิด ศัตรูพืชจะกัด แล้วจะมีเฉลยให้อ่าน</li></ol>
   <p class="note">มีทั้งหมด ${N} ข้อ กดปุ่มลำโพงสีเหลืองเพื่อฟังคำถามได้</p>
   <button class="next big px" id="go">เริ่มผจญภัย</button>`;
-  document.getElementById('go').onclick=()=>{S.i=0;S.score=0;S.wrong=[];st.flowers=[];start()}}
+  document.getElementById('go').onclick=()=>{Q=deal();S.i=0;S.score=0;S.wrong=[];st.flowers=[];start()}}
 function start(){S.started=true;sfx.go();nextEnemy()}
 function nextEnemy(){hud();st.phase='walk';st.ex=st.cam+W+10;st.etype=S.i%3;st.eHit=0;st.slash=0;
   panel.innerHTML=`<div class="qhead"><span class="qno">${S.i+1}/${N}</span><p class="qtext">อัศวินกำลังเดินไปข้างหน้า...</p></div><p class="wait">ศัตรูพืชตัวต่อไปกำลังมา</p>`}
@@ -207,7 +212,7 @@ function end(){st.phase='end';sfx.win();const n=starsFor(S.score);hq.textContent
   ${S.wrong.length?`<p class="note"><b>ทบทวนข้อที่ตอบผิด</b></p><div class="review">${S.wrong.map(i=>`<div>ข้อ ${i+1}. ${esc(Q[i][0])}<br>คำตอบ: <b>${L[Q[i][2]]}. ${esc(Q[i][1][Q[i][2]])}</b></div>`).join('')}</div>`:'<p class="note good"><b>เก่งมาก! ตอบถูกทุกข้อเลย</b></p>'}
   <button class="next big px" id="again">เล่นอีกครั้ง</button>`;
   say('ผ่านสวนครบแล้ว ได้ '+S.score+' คะแนน');
-  document.getElementById('again').onclick=()=>{S.i=0;S.score=0;S.wrong=[];st.flowers=[];start()}}
+  document.getElementById('again').onclick=()=>{Q=deal();S.i=0;S.score=0;S.wrong=[];st.flowers=[];start()}}
 cover();
 }
 </script>
